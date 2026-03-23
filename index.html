@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mağazalar Xəritəsi</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+    }
+
+    #map {
+      height: 600px;
+    }
+
+    #searchContainer {
+      padding: 10px;
+      background: #f0f0f0;
+    }
+
+    input {
+      padding: 6px;
+      width: 200px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2 style="padding:10px;">Mağazalar Xəritəsi</h2>
+
+<div id="searchContainer">
+  <input type="text" id="search" placeholder="Ad yaz (məs: Nihad)" />
+  <button onclick="searchStore()">Axtar</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([40.4093, 49.8671], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+// 🔹 Mağazalar
+var stores = [
+  { name: "Nihad", phone: "050 123 45 67", lat: 40.4093, lng: 49.8671 },
+  { name: "Nihad", phone: "055 111 22 33", lat: 40.4200, lng: 49.8600 },
+
+  { name: "Ali", phone: "051 987 65 43", lat: 40.4000, lng: 49.8700 },
+  { name: "Ali", phone: "070 222 33 44", lat: 40.3900, lng: 49.8800 }
+];
+
+var markers = [];
+
+// 🔹 Marker yarat
+stores.forEach(function(store) {
+
+  var googleLink = "https://www.google.com/maps?q=" + store.lat + "," + store.lng;
+  var wazeLink = "https://waze.com/ul?ll=" + store.lat + "," + store.lng + "&navigate=yes";
+
+  var marker = L.marker([store.lat, store.lng])
+    .bindPopup(
+      "<b>" + store.name + "</b><br>" +
+      "📞 " + store.phone + "<br><br>" +
+      "<a href='" + googleLink + "' target='_blank'>📍 Google Maps-da aç</a><br>" +
+      "<a href='" + wazeLink + "' target='_blank'>🧭 Waze-də aç</a>"
+    )
+    .addTo(map);
+
+  markers.push({
+    marker: marker,
+    name: store.name.toLowerCase()
+  });
+
+});
+
+// 🔥 Axtarış funksiyası
+function searchStore() {
+  var input = document.getElementById("search").value.toLowerCase();
+
+  markers.forEach(function(obj) {
+
+    if (obj.name === input) {
+      map.addLayer(obj.marker);
+    } else {
+      map.removeLayer(obj.marker);
+    }
+
+  });
+}
+
+</script>
+
+</body>
+</html>
